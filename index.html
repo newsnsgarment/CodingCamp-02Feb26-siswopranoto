@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple To-Do List</title>
+<style>
+    body {
+        font-family: Calibri, sans-serif;
+        background: #f4f4f4;
+        padding: 20px;
+    }
+    h1 {
+        text-align: center;
+    }
+    .todo-container {
+        max-width: 500px;
+        margin: auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    input, button, select {
+        padding: 8px;
+        font-size: 14px;
+    }
+    input[type="text"], input[type="date"], select {
+        flex: 1;
+    }
+    ul {
+        list-style: none;
+        padding: 0;
+        margin-top: 20px;
+    }
+    li {
+        background: #f9f9f9;
+        padding: 10px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-radius: 4px;
+    }
+    .delete-btn {
+        background: red;
+        color: white;
+        border: none;
+        padding: 5px 8px;
+        cursor: pointer;
+        border-radius: 4px;
+    }
+    .delete-btn:hover {
+        background: darkred;
+    }
+</style>
+</head>
+<body>
+
+<h1>📋 Simple To-Do List</h1>
+<div class="todo-container">
+    <!-- Add Task Form -->
+    <form id="todo-form">
+        <input type="text" id="task" placeholder="Enter task..." required>
+        <input type="date" id="date" required>
+        <button type="submit">Add</button>
+    </form>
+
+    <!-- Filter by Date -->
+    <div style="margin-top: 10px;">
+        <label for="filter-date">Filter by Date:</label>
+        <input type="date" id="filter-date">
+        <button id="clear-filter">Clear</button>
+    </div>
+
+    <!-- To-Do List -->
+    <ul id="todo-list"></ul>
+</div>
+
+<script>
+    const todoForm = document.getElementById('todo-form');
+    const taskInput = document.getElementById('task');
+    const dateInput = document.getElementById('date');
+    const todoList = document.getElementById('todo-list');
+    const filterDate = document.getElementById('filter-date');
+    const clearFilterBtn = document.getElementById('clear-filter');
+
+    let todos = [];
+
+    // Render To-Do List
+    function renderTodos(filter = "") {
+        todoList.innerHTML = "";
+        todos
+            .filter(todo => !filter || todo.date === filter)
+            .forEach((todo, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span>${todo.task} - <small>${todo.date}</small></span>
+                    <button class="delete-btn" onclick="deleteTodo(${index})">Delete</button>
+                `;
+                todoList.appendChild(li);
+            });
+    }
+
+    // Add To-Do
+    todoForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const task = taskInput.value.trim();
+        const date = dateInput.value;
+        if (task && date) {
+            todos.push({ task, date });
+            taskInput.value = "";
+            dateInput.value = "";
+            renderTodos(filterDate.value);
+        }
+    });
+
+    // Delete To-Do
+    function deleteTodo(index) {
+        todos.splice(index, 1);
+        renderTodos(filterDate.value);
+    }
+
+    // Filter by Date
+    filterDate.addEventListener('input', () => {
+        renderTodos(filterDate.value);
+    });
+
+    // Clear Filter
+    clearFilterBtn.addEventListener('click', () => {
+        filterDate.value = "";
+        renderTodos();
+    });
+
+    // Initial render
+    renderTodos();
+</script>
+
+</body>
+</html>
